@@ -277,6 +277,13 @@ int ax88179a_siocdevprivate(struct net_device *netdev, struct ifreq *rq,
 			    void __user *udata, int cmd);
 #endif
 int ax88179a_ioctl(struct net_device *net, struct ifreq *rq, int cmd);
+#if defined(ENABLE_PTP_FUNC) && KERNEL_VERSION(6, 6, 0) <= LINUX_VERSION_CODE
+int ax88179a_hwtstamp_get(struct net_device *dev,
+			  struct kernel_hwtstamp_config *config);
+int ax88179a_hwtstamp_set(struct net_device *dev,
+			  struct kernel_hwtstamp_config *config,
+			  struct netlink_ext_ack *extack);
+#endif
 void ax88179a_set_multicast(struct net_device *net);
 int ax88179a_get_sset_count(struct net_device *dev, int sset);
 void ax88179a_get_ethtool_stats(struct net_device *dev, 

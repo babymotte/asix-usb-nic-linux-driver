@@ -608,6 +608,8 @@ struct ax_device {
 #ifdef ENABLE_PTP_FUNC
 	struct ax_ptp_cfg		 	*ptp_cfg;
 	struct sk_buff_head 		tx_timestamp;
+	int							hwts_tx_type;
+	int							hwts_rx_filter;
 #endif
 	u64 						bulkin_complete;
 	u64 						bulkin_error;

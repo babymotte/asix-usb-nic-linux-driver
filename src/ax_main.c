@@ -3072,6 +3072,10 @@ const struct net_device_ops ax88179a_netdev_ops = {
 	.ndo_siocdevprivate		= ax88179a_siocdevprivate,
 	.ndo_eth_ioctl			= ax88179a_ioctl,
 #endif
+#if defined(ENABLE_PTP_FUNC) && KERNEL_VERSION(6, 6, 0) <= LINUX_VERSION_CODE
+	.ndo_hwtstamp_get		= ax88179a_hwtstamp_get,
+	.ndo_hwtstamp_set		= ax88179a_hwtstamp_set,
+#endif
 	.ndo_do_ioctl			= ax88179a_ioctl,
 	.ndo_start_xmit			= ax_start_xmit,
 	.ndo_tx_timeout			= ax_tx_timeout,

@@ -1188,20 +1188,15 @@ IOCTRL_TABLE ax88179a_tbl[] = {
 };
 
 #ifdef ENABLE_PTP_FUNC
-static int ax88179a_hwtstamp_ioctl
-(struct net_device *dev, struct ifreq *ifr, int cmd)
+/*
+ * Validate a requested rx_filter. The hardware timestamps all PTP event
+ * packets, so any PTP filter is upgraded to HWTSTAMP_FILTER_ALL.
+ */
+static int ax88179a_hwtstamp_rx_filter(int *rx_filter)
 {
-	struct hwtstamp_config config;
-
-	if (copy_from_user(&config, ifr->ifr_data, sizeof(config)))
-		return -EFAULT;
-
-	if (config.flags)
-		return -EINVAL;
-
-	switch (config.rx_filter) {
+	switch (*rx_filter) {
 	case HWTSTAMP_FILTER_NONE:
-		break;
+		return 0;
 	case HWTSTAMP_FILTER_PTP_V1_L4_EVENT:
 	case HWTSTAMP_FILTER_PTP_V2_L4_EVENT:
 	case HWTSTAMP_FILTER_PTP_V2_L2_EVENT:
@@ -1215,11 +1210,78 @@ static int ax88179a_hwtstamp_ioctl
 	case HWTSTAMP_FILTER_PTP_V2_EVENT:
 	case HWTSTAMP_FILTER_PTP_V2_SYNC:
 	case HWTSTAMP_FILTER_PTP_V2_DELAY_REQ:
-		config.rx_filter = HWTSTAMP_FILTER_ALL;
-		break;
+		*rx_filter = HWTSTAMP_FILTER_ALL;
+		return 0;
 	default:
 		return -ERANGE;
 	}
+}
+
+#if KERNEL_VERSION(6, 6, 0) <= LINUX_VERSION_CODE
+/*
+ * Newer kernels route SIOCSHWTSTAMP/SIOCGHWTSTAMP (and the ethtool netlink
+ * equivalent) through these callbacks instead of ndo_eth_ioctl.
+ */
+int ax88179a_hwtstamp_get(struct net_device *dev,
+			  struct kernel_hwtstamp_config *config)
+{
+	struct ax_device *axdev = netdev_priv(dev);
+
+	config->flags = 0;
+	config->tx_type = axdev->hwts_tx_type;
+	config->rx_filter = axdev->hwts_rx_filter;
+
+	return 0;
+}
+
+int ax88179a_hwtstamp_set(struct net_device *dev,
+			  struct kernel_hwtstamp_config *config,
+			  struct netlink_ext_ack *extack)
+{
+	struct ax_device *axdev = netdev_priv(dev);
+	int ret;
+
+	if (config->flags)
+		return -EINVAL;
+
+	if (config->tx_type != HWTSTAMP_TX_OFF &&
+	    config->tx_type != HWTSTAMP_TX_ON)
+		return -ERANGE;
+
+	ret = ax88179a_hwtstamp_rx_filter(&config->rx_filter);
+	if (ret)
+		return ret;
+
+	axdev->hwts_tx_type = config->tx_type;
+	axdev->hwts_rx_filter = config->rx_filter;
+
+	return 0;
+}
+#endif
+
+static int ax88179a_hwtstamp_ioctl
+(struct net_device *dev, struct ifreq *ifr, int cmd)
+{
+	struct ax_device *axdev = netdev_priv(dev);
+	struct hwtstamp_config config;
+	int ret;
+
+	if (copy_from_user(&config, ifr->ifr_data, sizeof(config)))
+		return -EFAULT;
+
+	if (config.flags)
+		return -EINVAL;
+
+	if (config.tx_type != HWTSTAMP_TX_OFF &&
+	    config.tx_type != HWTSTAMP_TX_ON)
+		return -ERANGE;
+
+	ret = ax88179a_hwtstamp_rx_filter(&config.rx_filter);
+	if (ret)
+		return ret;
+
+	axdev->hwts_tx_type = config.tx_type;
+	axdev->hwts_rx_filter = config.rx_filter;
 
 	return copy_to_user(ifr->ifr_data, &config, sizeof(config)) ?
 		-EFAULT : 0;
