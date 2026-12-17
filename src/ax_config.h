@@ -13,7 +13,7 @@
 #define ENABLE_AUTOSUSPEND          0
 #define ENABLE_TX_TASKLET           0
 #define ENABLE_RX_TASKLET           0
-#define ENABLE_QUEUE_PRIORITY       0
+#define ENABLE_QUEUE_PRIORITY       1
 #define ENABLE_LPM                  1
 #define ENABLE_SUSPEND_LP           1
 
@@ -22,7 +22,7 @@
 #define ENABLE_COE                  0
 #define ENABLE_LSO                  1
 
-#define ENABLE_PTP_FUNC             0
+#define ENABLE_PTP_FUNC             1
 #define ENABLE_PTP_DEBUG            0
 
 #define ENABLE_PTP_125M_CLK         0

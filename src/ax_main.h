@@ -79,7 +79,7 @@ typedef int (*usb_write_function)(struct ax_device *axdev, u8 cmd, u16 value,
 
 #define DRIVER_VERSION		"4.2.0"
 #define DRIVER_AUTHOR		"ASIX"
-#define DRIVER_DESC			"ASIX USB Ethernet Controller"
+#define DRIVER_DESC			"ASIX USB Ethernet Controller with PTP"
 #define MODULENAME			"ax_usb_nic"
 
 #define PRINT_VERSION_179(axdev, str) 		\
