@@ -292,7 +292,7 @@ static int ax88279_ptp_adjtime(struct ptp_clock_info *ptp, s64 delta)
 	memcpy(&nsec, timestamp, 4);
 	memcpy(&sec, &timestamp[4], 6);
 	sec *= NSEC_PER_SEC;
-	nsec = (sec + delta);
+	nsec += sec + delta;	/* keep the sub-second part */
 
 	high_timer = div_u64_rem(nsec, NSEC_PER_SEC, &remainder);
 	memcpy(timestamp, &remainder, 4);
@@ -479,7 +479,7 @@ static int ax88279a_ptp_adjtime(struct ptp_clock_info *ptp, s64 delta)
 	memcpy(&nsec, timestamp, 4);
 	memcpy(&sec, &timestamp[4], 6);
 	sec *= NSEC_PER_SEC;
-	nsec = (sec + delta);
+	nsec += sec + delta;	/* keep the sub-second part */
 
 	high_timer = div_u64_rem(nsec, NSEC_PER_SEC, &remainder);
 	memcpy(timestamp, &remainder, 4);
